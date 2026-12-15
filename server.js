@@ -17,6 +17,7 @@ const GH_TOKEN = process.env.GITHUB_TOKEN;
 
 const sites = new Map();
 const logs = [];
+const activity = [];
 let running = false;
 let workerPromise = null;
 let browser = null;
@@ -43,13 +44,17 @@ function validPublicUrl(value) {
 function makeSite(id, url, name = '', waitSeconds = 30) {
   return { id, name, url, waitSeconds: clampWait(waitSeconds), visits: 0, lastStatus: 'Saved — not running', lastVisitedAt: null, nextVisitAt: null, lastTitle: '' };
 }
+function recordVisit(site, result, statusCode = null) {
+  activity.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), siteId: site.id, name: site.name || site.url, url: site.url, result, statusCode, waitSeconds: site.waitSeconds, visitNumber: site.visits });
+  activity.splice(100);
+}
 function clampWait(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return 30;
   return Math.min(MAX_WAIT_SECONDS, Math.max(MIN_WAIT_SECONDS, Math.round(n)));
 }
 function snapshot() {
-  return { running, activeSiteId, minWaitSeconds: MIN_WAIT_SECONDS, maxWaitSeconds: MAX_WAIT_SECONDS, sites: [...sites.values()], logs };
+  return { running, activeSiteId, minWaitSeconds: MIN_WAIT_SECONDS, maxWaitSeconds: MAX_WAIT_SECONDS, sites: [...sites.values()], logs, activity };
 }
 function githubConfigured() { return Boolean(GH_OWNER && GH_REPO && GH_TOKEN); }
 async function githubRequest(method, body) {
@@ -97,11 +102,13 @@ async function visitSite(site, page) {
     site.lastVisitedAt = new Date().toISOString();
     site.lastTitle = await page.title().catch(() => '');
     site.lastStatus = response ? `Loaded — HTTP ${response.status()}` : 'Loaded — no HTTP response';
+    recordVisit(site, site.lastStatus, response ? response.status() : null);
     log(`Opened ${site.url} — ${site.lastStatus}; waiting ${site.waitSeconds}s.`);
   } catch (error) {
     site.visits++;
     site.lastVisitedAt = new Date().toISOString();
     site.lastStatus = `Navigation failed — ${error.message.slice(0, 100)}`;
+    recordVisit(site, site.lastStatus, null);
     log(`Could not open ${site.url}: ${error.message.slice(0, 140)}`);
   }
   const deadline = Date.now() + site.waitSeconds * 1000;
