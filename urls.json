@@ -11,6 +11,12 @@
       "name": "Shorts youtube",
       "url": "https://youtube.com/shorts/kGbwrjt8T2U?feature=share",
       "waitSeconds": 17
+    },
+    {
+      "id": "f0e954c8-a488-48b3-8654-15a076074e05",
+      "name": "Insta",
+      "url": "https://www.instagram.com/reel/Dg0NZJsPdsg/?dmpr=Mjk0MDB1d2l3NmQx",
+      "waitSeconds": 20
     }
   ]
 }
