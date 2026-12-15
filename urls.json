@@ -1,3 +1,10 @@
 {
-  "urls": []
+  "urls": [
+    {
+      "id": "cc77cb33-2920-4ed1-88b7-62213428b60a",
+      "name": "short",
+      "url": "https://youtu.be/g2drqivWFJI",
+      "waitSeconds": 60
+    }
+  ]
 }
