@@ -5,6 +5,12 @@
       "name": "short",
       "url": "https://youtu.be/g2drqivWFJI",
       "waitSeconds": 60
+    },
+    {
+      "id": "3125a4dc-88cf-423b-a2c1-3edc8ebd5411",
+      "name": "Shorts youtube",
+      "url": "https://youtube.com/shorts/kGbwrjt8T2U?feature=share",
+      "waitSeconds": 17
     }
   ]
 }
